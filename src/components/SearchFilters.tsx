@@ -1,6 +1,11 @@
+export interface FilterOption {
+  value: string;
+  count: number;
+}
+
 interface SearchFiltersProps {
-  states: string[];
-  statuses: string[];
+  states: FilterOption[];
+  statuses: FilterOption[];
   state: string;
   status: string;
   onStateChange: (value: string) => void;
@@ -27,8 +32,8 @@ export function SearchFilters({
           >
             <option value="">All states</option>
             {states.map((item) => (
-              <option key={item} value={item}>
-                {item}
+              <option key={item.value} value={item.value}>
+                {item.value} ({item.count})
               </option>
             ))}
           </select>
@@ -48,8 +53,8 @@ export function SearchFilters({
           >
             <option value="">All statuses</option>
             {statuses.map((item) => (
-              <option key={item} value={item}>
-                {item}
+              <option key={item.value} value={item.value}>
+                {item.value} ({item.count})
               </option>
             ))}
           </select>

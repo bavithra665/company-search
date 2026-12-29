@@ -7,7 +7,34 @@ import {
   NO_MATCH_SUGGESTION,
   searchCompanies,
 } from "./search/searchCompanies";
-import type { Company } from "./types/company";
+import { normalizeText } from "./search/normalize";
+import type { Company, CompanyMatch } from "./types/company";
+import type { FilterOption } from "./components/SearchFilters";
+import { buildSearchUrl, readSearchUrl, type SearchUrlState } from "./search/searchUrl";
+
+function writeSearchUrl(searchState: SearchUrlState, mode: "push" | "replace") {
+  const nextUrl = buildSearchUrl(window.location.href, searchState);
+  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (nextUrl !== currentUrl) {
+    window.history[mode === "push" ? "pushState" : "replaceState"]({}, "", nextUrl);
+  }
+}
+
+function countOptions(
+  optionsFrom: Company[],
+  countBasis: Company[],
+  key: "state" | "status",
+): FilterOption[] {
+  const counts = new Map<string, number>();
+  for (const company of countBasis) {
+    const value = company[key];
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+
+  return [...new Set(optionsFrom.map((company) => company[key]))]
+    .map((value) => ({ value, count: counts.get(value) ?? 0 }))
+    .sort((left, right) => left.value.localeCompare(right.value));
+}
 
 const exampleSearches = [
   { label: "Company name", query: "Bluepeak Infra India" },
@@ -53,10 +80,16 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
-  const [query, setQuery] = useState("");
-  const [state, setState] = useState("");
-  const [status, setStatus] = useState("");
+  const [searchState, setSearchState] = useState<SearchUrlState>(() =>
+    readSearchUrl(window.location.href),
+  );
+  const [debouncedQuery, setDebouncedQuery] = useState(searchState.query);
+  const [searchBusy, setSearchBusy] = useState(false);
+  const [visibleLimit, setVisibleLimit] = useState(20);
+  const queryHistoryStarted = useRef(false);
+  const queryIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const { query, state, status } = searchState;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -81,23 +114,120 @@ export default function App() {
     return () => controller.abort();
   }, [retryCount]);
 
-  const states = useMemo(
-    () => [...new Set(companies.map((company) => company.state))].sort((a, b) => a.localeCompare(b)),
-    [companies],
+  useEffect(() => {
+    const handlePopState = () => {
+      if (queryIdleTimer.current) {
+        clearTimeout(queryIdleTimer.current);
+      }
+      queryHistoryStarted.current = false;
+      const nextState = readSearchUrl(window.location.href);
+      setSearchState(nextState);
+      setDebouncedQuery(nextState.query);
+      setSearchBusy(false);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      if (queryIdleTimer.current) {
+        clearTimeout(queryIdleTimer.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (query === debouncedQuery) {
+      setSearchBusy(false);
+      return;
+    }
+
+    setSearchBusy(true);
+    const debounceTimer = setTimeout(() => {
+      setDebouncedQuery(query);
+      writeSearchUrl(searchState, queryHistoryStarted.current ? "replace" : "push");
+      queryHistoryStarted.current = true;
+      setSearchBusy(false);
+
+      if (queryIdleTimer.current) {
+        clearTimeout(queryIdleTimer.current);
+      }
+      queryIdleTimer.current = setTimeout(() => {
+        queryHistoryStarted.current = false;
+      }, 900);
+    }, 220);
+
+    return () => clearTimeout(debounceTimer);
+  }, [debouncedQuery, query, searchState]);
+
+  useEffect(() => {
+    setVisibleLimit(20);
+  }, [debouncedQuery, state, status]);
+
+  const searchableQuery = normalizeText(debouncedQuery).length > 0;
+  const allMatches = useMemo(
+    () => (searchableQuery ? searchCompanies(companies, debouncedQuery) : []),
+    [companies, debouncedQuery, searchableQuery],
   );
-  const statuses = useMemo(
+  const matches = useMemo(() => {
+    if (searchableQuery) {
+      return searchCompanies(companies, debouncedQuery, { state, status });
+    }
+    if (!query && (state || status)) {
+      return companies
+        .filter((company) => (!state || company.state === state) && (!status || company.status === status))
+        .map(
+          (company): CompanyMatch => ({
+            company,
+            kind: "partial",
+            reason: "Matched by filters",
+            rank: 6,
+            tieBreak: 0,
+          }),
+        )
+        .sort((left, right) => left.company.company_number.localeCompare(right.company.company_number));
+    }
+    return [];
+  }, [companies, debouncedQuery, query, searchableQuery, state, status]);
+  const matchesIgnoringState = useMemo(
     () =>
-      [...new Set(companies.map((company) => company.status))].sort((a, b) =>
-        a.localeCompare(b),
-      ),
-    [companies],
+      searchableQuery && state
+        ? searchCompanies(companies, debouncedQuery, { status })
+        : [],
+    [companies, debouncedQuery, searchableQuery, state, status],
   );
-  const matches = useMemo(
-    () => searchCompanies(companies, query, { state, status }),
-    [companies, query, state, status],
+  const matchesIgnoringStatus = useMemo(
+    () =>
+      searchableQuery && status
+        ? searchCompanies(companies, debouncedQuery, { state })
+        : [],
+    [companies, debouncedQuery, searchableQuery, state, status],
   );
+  const countBasis = searchableQuery ? allMatches.map((match) => match.company) : companies;
+  const states = useMemo(() => countOptions(companies, countBasis, "state"), [companies, countBasis]);
+  const statuses = useMemo(
+    () => countOptions(companies, countBasis, "status"),
+    [companies, countBasis],
+  );
+  const visibleMatches = matches.slice(0, visibleLimit);
   const queryNotice = getQueryNotice(query);
-  const hasQuery = query.trim().length > 0;
+  const hasQuery = query.length > 0;
+  const invalidQuery = hasQuery && normalizeText(query).length === 0;
+  const hasFilters = Boolean(state || status);
+  const firstVisit = !hasQuery && !hasFilters;
+  const filteredOutMatches = searchableQuery && allMatches.length > 0 && matches.length === 0;
+
+  function updateSearchState(
+    nextState: SearchUrlState,
+    mode: "push" | "replace" = "push",
+  ) {
+    setSearchState(nextState);
+    writeSearchUrl(nextState, mode);
+  }
+
+  function clearFilters() {
+    queryHistoryStarted.current = false;
+    updateSearchState({ ...searchState, state: "", status: "" });
+  }
 
   return (
     <div className="app-shell">
@@ -179,14 +309,16 @@ export default function App() {
               placeholder="Try a company name, former name, or company number"
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) =>
+                setSearchState({ ...searchState, query: event.target.value })
+              }
             />
             {query ? (
               <button
                 aria-label="Clear search"
                 className="search-clear"
                 onClick={() => {
-                  setQuery("");
+                  setSearchState({ ...searchState, query: "" });
                   searchInputRef.current?.focus();
                 }}
                 title="Clear search"
@@ -213,7 +345,9 @@ export default function App() {
                 <button
                   className="example-chip"
                   key={example.label}
-                  onClick={() => setQuery(example.query)}
+                  onClick={() =>
+                    setSearchState({ ...searchState, query: example.query })
+                  }
                   type="button"
                 >
                   {example.label}
@@ -231,12 +365,58 @@ export default function App() {
             statuses={statuses}
             state={state}
             status={status}
-            onStateChange={setState}
-            onStatusChange={setStatus}
+            onStateChange={(value) => {
+              queryHistoryStarted.current = false;
+              updateSearchState({ ...searchState, state: value });
+            }}
+            onStatusChange={(value) => {
+              queryHistoryStarted.current = false;
+              updateSearchState({ ...searchState, status: value });
+            }}
           />
+          {hasFilters && (
+            <div className="active-filters" aria-label="Active filters">
+              <span className="active-filters-label">FILTERING BY</span>
+              {state && (
+                <button
+                  className="filter-chip"
+                  onClick={() => {
+                    queryHistoryStarted.current = false;
+                    updateSearchState({ ...searchState, state: "" });
+                  }}
+                  type="button"
+                >
+                  State: {state}
+                  <span aria-hidden="true">×</span>
+                  <span className="sr-only">Remove state filter</span>
+                </button>
+              )}
+              {status && (
+                <button
+                  className="filter-chip"
+                  onClick={() => {
+                    queryHistoryStarted.current = false;
+                    updateSearchState({ ...searchState, status: "" });
+                  }}
+                  type="button"
+                >
+                  Status: {status}
+                  <span aria-hidden="true">×</span>
+                  <span className="sr-only">Remove status filter</span>
+                </button>
+              )}
+              <button className="clear-all-filters" onClick={clearFilters} type="button">
+                Clear all
+              </button>
+            </div>
+          )}
         </section>
 
-        <section aria-live="polite" aria-busy={loading} className="results-section">
+        <section
+          aria-live="polite"
+          aria-busy={loading || searchBusy}
+          className="results-section"
+        >
           {loading && (
             <div className="state-card loading-card">
               <span className="loading-spinner" />
@@ -261,7 +441,7 @@ export default function App() {
             </div>
           )}
 
-          {!loading && !loadError && !hasQuery && (
+          {!loading && !loadError && firstVisit && (
             <div className="first-visit">
               <div className="first-visit-heading">
                 <div>
@@ -285,7 +465,79 @@ export default function App() {
             </div>
           )}
 
-          {!loading && !loadError && hasQuery && matches.length === 0 && (
+          {!loading && !loadError && invalidQuery && (
+            <div className="state-card input-guidance-card">
+              <span className="state-icon no-results-icon" aria-hidden="true">?</span>
+              <div>
+                <span className="section-kicker">SEARCH TIP</span>
+                <h2>Enter a company name or number</h2>
+                <p>Spaces or symbols alone don’t make a searchable company query.</p>
+              </div>
+            </div>
+          )}
+
+          {!loading && !loadError && searchBusy && (
+            <div className="state-card loading-card search-pending-card">
+              <span className="loading-spinner" />
+              <span>Updating results…</span>
+            </div>
+          )}
+
+          {!loading && !loadError && !searchBusy && filteredOutMatches && (
+            <div className="state-card filter-empty-card">
+              <span className="state-icon no-results-icon" aria-hidden="true">↗</span>
+              <div>
+                <span className="section-kicker">FILTERED RESULTS</span>
+                {state && matchesIgnoringState.length > 0 ? (
+                  <>
+                    <h2>
+                      {matchesIgnoringState.length}{" "}
+                      {matchesIgnoringState.length === 1 ? "match is" : "matches are"} in other states
+                    </h2>
+                    <p>Keep the status filter and clear the state filter to see them.</p>
+                    <button
+                      className="inline-filter-clear"
+                      onClick={() => {
+                        queryHistoryStarted.current = false;
+                        updateSearchState({ ...searchState, state: "" });
+                      }}
+                      type="button"
+                    >
+                      Clear state filter
+                    </button>
+                  </>
+                ) : status && matchesIgnoringStatus.length > 0 ? (
+                  <>
+                    <h2>
+                      {matchesIgnoringStatus.length}{" "}
+                      {matchesIgnoringStatus.length === 1 ? "match has" : "matches have"} other statuses
+                    </h2>
+                    <p>Keep the state filter and clear the status filter to see them.</p>
+                    <button
+                      className="inline-filter-clear"
+                      onClick={() => {
+                        queryHistoryStarted.current = false;
+                        updateSearchState({ ...searchState, status: "" });
+                      }}
+                      type="button"
+                    >
+                      Clear status filter
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <h2>Matches are hidden by the selected filters</h2>
+                    <p>Clear one or more filters to see matching company records.</p>
+                    <button className="inline-filter-clear" onClick={clearFilters} type="button">
+                      Clear all filters
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {!loading && !loadError && !searchBusy && !firstVisit && !invalidQuery && !filteredOutMatches && matches.length === 0 && (
             <div className="state-card no-results-card">
               <span className="state-icon no-results-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -296,13 +548,17 @@ export default function App() {
               <div>
                 <span className="section-kicker">NO RECORDS FOUND</span>
                 <h2>No matching companies</h2>
-                <p>No results for “{query.slice(0, 200)}”.</p>
-                <p>{NO_MATCH_SUGGESTION}</p>
+                <p>
+                  {hasQuery
+                    ? `No results for “${debouncedQuery.slice(0, 200)}”.`
+                    : "No company records match these filters."}
+                </p>
+                {hasQuery && <p>{NO_MATCH_SUGGESTION}</p>}
               </div>
             </div>
           )}
 
-          {!loading && !loadError && hasQuery && matches.length > 0 && (
+          {!loading && !loadError && !invalidQuery && matches.length > 0 && (
             <div className="results-list">
               <div className="results-heading">
                 <div>
@@ -311,16 +567,31 @@ export default function App() {
                     {matches.length} {matches.length === 1 ? "company" : "companies"} found
                   </h2>
                 </div>
+                {searchBusy && <span className="results-updating">Updating…</span>}
               </div>
               <div className="result-cards">
-                {matches.map((match) => (
+                {visibleMatches.map((match) => (
                   <CompanyCard
                     key={match.company.company_number}
                     match={match}
-                    query={query}
+                    query={debouncedQuery}
                   />
                 ))}
               </div>
+              {visibleLimit < matches.length && (
+                <div className="load-more-wrap">
+                  <span>
+                    Showing {visibleMatches.length} of {matches.length}
+                  </span>
+                  <button
+                    className="load-more-button"
+                    onClick={() => setVisibleLimit((limit) => limit + 20)}
+                    type="button"
+                  >
+                    Show 20 more
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </section>
