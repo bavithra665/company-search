@@ -170,7 +170,10 @@ export default function App() {
   );
   const matches = useMemo(() => {
     if (searchableQuery) {
-      return searchCompanies(companies, debouncedQuery, { state, status });
+      return allMatches.filter(
+        ({ company }) =>
+          (!state || company.state === state) && (!status || company.status === status),
+      );
     }
     if (!query && (state || status)) {
       return companies
@@ -187,20 +190,20 @@ export default function App() {
         .sort((left, right) => left.company.company_number.localeCompare(right.company.company_number));
     }
     return [];
-  }, [companies, debouncedQuery, query, searchableQuery, state, status]);
+  }, [allMatches, companies, query, searchableQuery, state, status]);
   const matchesIgnoringState = useMemo(
     () =>
       searchableQuery && state
-        ? searchCompanies(companies, debouncedQuery, { status })
+        ? allMatches.filter(({ company }) => !status || company.status === status)
         : [],
-    [companies, debouncedQuery, searchableQuery, state, status],
+    [allMatches, searchableQuery, state, status],
   );
   const matchesIgnoringStatus = useMemo(
     () =>
       searchableQuery && status
-        ? searchCompanies(companies, debouncedQuery, { state })
+        ? allMatches.filter(({ company }) => !state || company.state === state)
         : [],
-    [companies, debouncedQuery, searchableQuery, state, status],
+    [allMatches, searchableQuery, state, status],
   );
   const countBasis = searchableQuery ? allMatches.map((match) => match.company) : companies;
   const states = useMemo(() => countOptions(companies, countBasis, "state"), [companies, countBasis]);

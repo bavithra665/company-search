@@ -94,19 +94,56 @@ function maxWordDistance(word: string): number {
   return 2;
 }
 
-function bestWordDistance(queryWord: string, nameWords: string[]): number | null {
+function wordDistance(queryWord: string, nameWord: string): number | null {
   const limit = maxWordDistance(queryWord);
-  let bestDistance = limit + 1;
-
-  for (const nameWord of nameWords) {
-    if (Math.abs(queryWord.length - nameWord.length) > limit) {
-      continue;
-    }
-
-    bestDistance = Math.min(bestDistance, damerauLevenshtein(queryWord, nameWord));
+  if (Math.abs(queryWord.length - nameWord.length) > limit) {
+    return null;
   }
 
-  return bestDistance <= limit ? bestDistance : null;
+  const distance = damerauLevenshtein(queryWord, nameWord);
+  return distance <= limit ? distance : null;
+}
+
+function bestDistinctWordAssignment(queryWords: string[], nameWords: string[]): number | null {
+  if (queryWords.length > nameWords.length) {
+    return null;
+  }
+
+  const options = queryWords
+    .map((queryWord) =>
+      nameWords.flatMap((nameWord, index) => {
+        const distance = wordDistance(queryWord, nameWord);
+        return distance === null ? [] : [{ index, distance }];
+      }),
+    )
+    .sort((left, right) => left.length - right.length);
+
+  if (options.some((wordOptions) => wordOptions.length === 0)) {
+    return null;
+  }
+
+  const used = new Set<number>();
+  let bestDistance = Number.POSITIVE_INFINITY;
+  function assignWord(queryIndex: number, totalDistance: number) {
+    if (totalDistance >= bestDistance) {
+      return;
+    }
+    if (queryIndex === options.length) {
+      bestDistance = totalDistance;
+      return;
+    }
+
+    for (const option of options[queryIndex]) {
+      if (!used.has(option.index)) {
+        used.add(option.index);
+        assignWord(queryIndex + 1, totalDistance + option.distance);
+        used.delete(option.index);
+      }
+    }
+  }
+
+  assignWord(0, 0);
+  return Number.isFinite(bestDistance) ? bestDistance : null;
 }
 
 export function getHighlightedWords(query: string, value: string): Set<string> {
@@ -134,7 +171,7 @@ export function getHighlightedWords(query: string, value: string): Set<string> {
       queryWords.some((queryWord) =>
         normalizedWords.some(
           (normalizedWord) =>
-            queryWord === normalizedWord || bestWordDistance(queryWord, [normalizedWord]) !== null,
+            queryWord === normalizedWord || wordDistance(queryWord, normalizedWord) !== null,
         ),
       )
     ) {
@@ -318,8 +355,8 @@ function bestNameMatch(company: Company, rawQuery: string): RankedMatch | null {
 
   if (queryCoreWords.length > 0) {
     for (const candidate of candidates) {
-      const allWordsMatch = queryCoreWords.every((word) => candidate.coreWords.includes(word));
-      if (allWordsMatch) {
+      const totalDistance = bestDistinctWordAssignment(queryCoreWords, candidate.coreWords);
+      if (totalDistance === 0) {
         matches.push({
           kind: "partial",
           reason: `Approximate ${candidate.label} (all words)`,
@@ -329,16 +366,7 @@ function bestNameMatch(company: Company, rawQuery: string): RankedMatch | null {
         continue;
       }
 
-      let totalDistance = 0;
-      const fuzzyWordsMatch = queryCoreWords.every((word) => {
-        const distance = bestWordDistance(word, candidate.coreWords);
-        if (distance === null) {
-          return false;
-        }
-        totalDistance += distance;
-        return true;
-      });
-      if (fuzzyWordsMatch) {
+      if (totalDistance !== null) {
         matches.push({
           kind: "fuzzy",
           reason: `Approximate ${candidate.label} (spelling)`,

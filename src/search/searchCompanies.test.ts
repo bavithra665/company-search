@@ -155,6 +155,14 @@ describe("searchCompanies with the company directory", () => {
     expect(searchCompanies(companies, "completely unrelated random text")).toEqual([]);
   });
 
+  it("does not reuse one company word for repeated query words", () => {
+    const results = searchCompanies(companies, "Manthan Manthan");
+
+    expect(
+      results.some((result) => result.company.company_number === "U41667KA1994PTC104110"),
+    ).toBe(false);
+  });
+
   it("provides the real name words to highlight for typo-tolerant matches", () => {
     const highlights = getHighlightedWords(
       "Sahyadria Helthcare",

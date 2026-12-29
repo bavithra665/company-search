@@ -11,6 +11,15 @@ const requiredColumns: (keyof Company)[] = [
   "paid_up_capital_inr",
 ];
 
+function isValidDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+}
+
 export async function loadCompanies(signal?: AbortSignal): Promise<Company[]> {
   const response = await fetch("/companies.csv", { signal });
   if (!response.ok) {
@@ -54,7 +63,7 @@ export async function loadCompanies(signal?: AbortSignal): Promise<Company[]> {
       throw new Error(`Company row ${index + 2} is missing ${missingValues.join(", ")}.`);
     }
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(company.incorporated)) {
+    if (!isValidDate(company.incorporated)) {
       throw new Error(`Company row ${index + 2} has an invalid incorporation date.`);
     }
 

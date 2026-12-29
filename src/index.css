@@ -827,8 +827,7 @@ button {
     transform 200ms ease;
 }
 
-.company-card:hover,
-.company-card:focus-visible {
+.company-card:hover {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 1px var(--color-primary), 0 0 17px var(--color-glow), 0 8px 24px rgb(10 25 49 / 7%);
 }
