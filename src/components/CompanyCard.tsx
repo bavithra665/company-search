@@ -101,7 +101,14 @@ export function CompanyCard({ match, query }: CompanyCardProps) {
   }
 
   return (
-    <article className="company-card">
+    <article
+      className="company-card"
+      onPointerMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--spotlight-x", `${event.clientX - bounds.left}px`);
+        event.currentTarget.style.setProperty("--spotlight-y", `${event.clientY - bounds.top}px`);
+      }}
+    >
       <div className="company-card-top">
         <div className="company-identity">
           <div className="company-badges">

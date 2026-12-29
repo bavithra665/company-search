@@ -7,6 +7,7 @@
   --color-white: #ffffff;
   --color-ink: #0a1931;
   --color-action: #2f5f85;
+  --color-brand-navy: #06153e;
   --color-muted: #607184;
   --color-line: #dce5ec;
   --color-glow: rgb(179 207 229 / 44%);
@@ -28,6 +29,7 @@
   --color-page: #f6f8fa;
   --color-ink: #0a1931;
   --color-action: #2f5f85;
+  --color-brand-navy: #06153e;
   --font-sans: "Plus Jakarta Sans", "Noto Sans", "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -36,12 +38,12 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-size: 14px;
 }
 
 button,
@@ -55,15 +57,26 @@ button {
 }
 
 .app-shell {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   overflow: clip;
   background: var(--color-page);
 }
 
+.company-network-canvas {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .site-header {
   position: relative;
   z-index: 1;
-  background: var(--color-white);
+  background: var(--color-brand-navy);
 }
 
 .skip-link {
@@ -77,7 +90,7 @@ button {
   border-radius: 8px;
   background: white;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -88,9 +101,15 @@ button {
 }
 
 .site-header-inner,
-.main-content,
 .site-footer-inner {
   width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.main-content {
+  position: relative;
+  z-index: 1;
+  width: min(900px, calc(100% - 48px));
   margin-inline: auto;
 }
 
@@ -104,42 +123,28 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--color-action);
+  flex: none;
   text-decoration: none;
 }
 
 .brand:focus-visible {
-  border-radius: 8px;
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-soft-blue);
   outline-offset: 5px;
 }
 
-.brand-mark {
-  display: grid;
-  width: 31px;
-  height: 31px;
-  place-items: center;
-}
-
-.brand-mark svg {
-  width: 100%;
-  height: 100%;
-  fill: currentColor;
-}
-
-.brand-name {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 1;
+.brand-logo {
+  display: block;
+  width: 200px;
+  height: 76px;
+  object-fit: cover;
+  object-position: center;
 }
 
 .header-context {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--color-muted);
+  color: var(--color-soft-blue);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.045em;
@@ -154,6 +159,10 @@ button {
   background: var(--color-primary);
 }
 
+.header-context-dot {
+  background: var(--color-soft-blue);
+}
+
 .main-content {
   padding-top: 20px;
   padding-bottom: 76px;
@@ -162,6 +171,7 @@ button {
 .hero {
   position: relative;
   display: flex;
+  width: 100%;
   min-height: 285px;
   align-items: center;
   overflow: hidden;
@@ -198,7 +208,7 @@ button {
   align-items: center;
   gap: 9px;
   color: var(--color-action);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.15em;
 }
@@ -302,7 +312,7 @@ button {
 .search-panel {
   position: relative;
   z-index: 2;
-  width: min(900px, calc(100% - 32px));
+  width: 100%;
   margin: -35px auto 0;
   padding: 28px 32px 23px;
   border: 1px solid var(--color-line);
@@ -348,7 +358,7 @@ button {
   border: 1px solid #e4ebf0;
   border-radius: 999px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -363,7 +373,7 @@ button {
   display: block;
   margin-bottom: 8px;
   color: var(--color-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
 }
 
@@ -387,18 +397,22 @@ button {
   width: 100%;
   min-width: 0;
   height: 55px;
-  padding: 0 96px 0 47px;
+  padding: 0 16px 0 47px;
   border: 1px solid #c8d6e1;
   border-radius: 10px;
   outline: 0;
   background: #fbfcfd;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease,
     background-color 200ms ease;
+}
+
+.search-input.has-clear {
+  padding-right: 58px;
 }
 
 .search-input::placeholder {
@@ -411,24 +425,6 @@ button {
   border-color: var(--color-primary);
   background: var(--color-white);
   box-shadow: 0 0 0 1px var(--color-primary), 0 0 13px var(--color-glow);
-}
-
-.search-shortcut {
-  position: absolute;
-  top: 50%;
-  right: 13px;
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  padding: 0 9px;
-  border: 1px solid #e2e9ef;
-  border-radius: 6px;
-  color: var(--color-muted);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  pointer-events: none;
-  transform: translateY(-50%);
 }
 
 .search-clear {
@@ -475,7 +471,7 @@ button {
   min-height: 17px;
   margin: 5px 0 0;
   color: #805b16;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -490,7 +486,7 @@ button {
 
 .example-label {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -512,7 +508,7 @@ button {
   background: white;
   color: var(--color-action);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   transition:
     border-color 200ms ease,
@@ -558,7 +554,7 @@ button {
 .filter-label {
   margin-bottom: 6px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.085em;
 }
 
@@ -580,7 +576,7 @@ button {
   background: white;
   color: var(--color-ink);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   transition:
     border-color 200ms ease,
@@ -614,7 +610,7 @@ button {
 .filter-helper {
   margin: 0 0 1px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -631,7 +627,7 @@ button {
 .active-filters-label {
   margin-right: 2px;
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -647,7 +643,7 @@ button {
   background: #f5f9fc;
   color: var(--color-action);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   transition:
     border-color 200ms ease,
@@ -675,7 +671,7 @@ button {
   background: transparent;
   color: var(--color-action);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -697,7 +693,7 @@ button {
 }
 
 .results-section {
-  width: min(900px, calc(100% - 32px));
+  width: 100%;
   margin: 30px auto 0;
 }
 
@@ -726,7 +722,7 @@ button {
 .first-visit-note {
   padding-bottom: 2px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
 }
 
@@ -737,11 +733,29 @@ button {
 }
 
 .search-type-card {
+  position: relative;
   min-width: 0;
   padding: 17px 16px 16px;
   border: 1px solid #e5ebf0;
   border-radius: 11px;
-  background: rgb(255 255 255 / 85%);
+  background:
+    radial-gradient(
+      circle 220px at var(--spotlight-x, -300px) var(--spotlight-y, -300px),
+      rgb(179 207 229 / 28%),
+      transparent 72%
+    ),
+    rgb(255 255 255 / 85%);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease,
+    background 200ms ease;
+}
+
+.search-type-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 14px var(--color-glow);
 }
 
 .search-type-topline {
@@ -768,7 +782,7 @@ button {
 
 .search-type-number {
   color: #526579;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -776,7 +790,7 @@ button {
 .search-type-card h3 {
   margin: 15px 0 6px;
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -784,7 +798,7 @@ button {
 .search-type-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.65;
 }
 
@@ -806,7 +820,7 @@ button {
 
 .results-updating {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .result-cards {
@@ -814,7 +828,49 @@ button {
   gap: 12px;
 }
 
+.result-cards > .company-card {
+  animation: result-enter 360ms ease-out both;
+}
+
+.result-cards > .company-card:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.result-cards > .company-card:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.result-cards > .company-card:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.result-cards > .company-card:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.result-cards > .company-card:nth-child(n + 6) {
+  animation-delay: 225ms;
+}
+
+@keyframes result-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .company-card {
+  background:
+    radial-gradient(
+      circle 260px at var(--spotlight-x, -300px) var(--spotlight-y, -300px),
+      rgb(179 207 229 / 28%),
+      transparent 72%
+    ),
+    var(--color-white);
   min-width: 0;
   padding: 23px 25px 20px;
   border: 1px solid #e0e7ed;
@@ -824,7 +880,8 @@ button {
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease,
-    transform 200ms ease;
+    transform 200ms ease,
+    background 200ms ease;
 }
 
 .company-card:hover {
@@ -833,7 +890,7 @@ button {
 }
 
 .company-card:hover {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .company-card-top {
@@ -863,7 +920,7 @@ button {
   align-items: center;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -924,7 +981,7 @@ button {
 .former-name {
   margin: 6px 0 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -947,7 +1004,7 @@ button {
 .company-facts dt {
   display: block;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -959,7 +1016,7 @@ button {
   flex: 1;
   color: var(--color-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -988,7 +1045,7 @@ button {
   background: #fff;
   color: var(--color-action);
   cursor: pointer;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   transition:
     border-color 200ms ease,
@@ -1018,7 +1075,7 @@ button {
   display: block;
   margin-top: 6px;
   color: #8d3f43;
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -1038,7 +1095,7 @@ button {
 .company-facts dd {
   margin: 6px 0 0;
   color: #263b51;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1047,7 +1104,7 @@ button {
 .status-fact-badge {
   min-height: 22px;
   padding: 3px 8px;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .capital-value {
@@ -1089,7 +1146,7 @@ button {
 .state-card p {
   margin: 4px 0 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -1133,7 +1190,7 @@ button {
   background: var(--color-action);
   color: white;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   transition:
     border-color 200ms ease,
@@ -1153,7 +1210,7 @@ button {
   justify-content: center;
   min-height: 88px;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -1165,7 +1222,7 @@ button {
   margin-top: 9px;
   min-height: 44px;
   padding: 2px 4px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .load-more-wrap {
@@ -1175,7 +1232,7 @@ button {
   gap: 14px;
   padding: 18px 0 5px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .load-more-button {
@@ -1186,7 +1243,7 @@ button {
   background: white;
   color: var(--color-action);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   transition:
     border-color 200ms ease,
@@ -1218,6 +1275,8 @@ button {
 }
 
 .site-footer {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid #e2e9ee;
   background: #fff;
 }
@@ -1229,7 +1288,7 @@ button {
   justify-content: space-between;
   gap: 16px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -1295,6 +1354,11 @@ select:focus-visible {
     min-height: 66px;
   }
 
+  .brand-logo {
+    width: 160px;
+    height: 66px;
+  }
+
   .main-content {
     padding-top: 12px;
     padding-bottom: 48px;
@@ -1313,7 +1377,7 @@ select:focus-visible {
 
   .hero-copy > p {
     max-width: 390px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .desktop-break {
@@ -1336,7 +1400,6 @@ select:focus-visible {
   }
 
   .search-panel {
-    width: calc(100% - 20px);
     margin-top: -36px;
     padding: 22px 18px 18px;
     border-radius: 13px;
@@ -1354,17 +1417,12 @@ select:focus-visible {
   .record-count {
     margin-top: 5px;
     padding: 6px 8px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .search-input {
     height: 51px;
-    padding-right: 58px;
-    font-size: 12px;
-  }
-
-  .search-shortcut {
-    display: none;
+    font-size: 14px;
   }
 
   .example-searches {
@@ -1382,11 +1440,10 @@ select:focus-visible {
   }
 
   .filter-helper {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .results-section {
-    width: calc(100% - 20px);
     margin-top: 20px;
   }
 
@@ -1402,7 +1459,7 @@ select:focus-visible {
   }
 
   .first-visit-note {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .search-type-grid {
@@ -1435,14 +1492,14 @@ select:focus-visible {
     grid-column: 2;
     grid-row: 1;
     margin: 0;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .search-type-card p {
     grid-column: 2 / 4;
     grid-row: 2;
     margin-top: 2px;
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .company-card {
@@ -1537,7 +1594,7 @@ select:focus-visible {
   }
 
   .header-context {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .hero {
@@ -1552,17 +1609,12 @@ select:focus-visible {
     max-width: 250px;
   }
 
-  .search-panel,
-  .results-section {
-    width: calc(100% - 12px);
-  }
-
   .search-panel {
     padding-inline: 14px;
   }
 
   .record-count {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .filter-grid {
@@ -1579,7 +1631,7 @@ select:focus-visible {
 
   .example-chip {
     padding-inline: 8px;
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 

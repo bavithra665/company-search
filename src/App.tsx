@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CompanyCard } from "./components/CompanyCard";
+import { CompanyNetworkCanvas } from "./components/CompanyNetworkCanvas";
 import { SearchFilters } from "./components/SearchFilters";
 import { loadCompanies } from "./data/loadCompanies";
 import {
@@ -234,18 +235,14 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <CompanyNetworkCanvas />
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
       <header className="site-header">
         <div className="site-header-inner">
           <a className="brand" href="/" aria-label="FileSure home">
-            <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 32 32" fill="none">
-                <path d="M3 2h26v7H11v4h15v7H11v10H3z" />
-              </svg>
-            </span>
-            <span className="brand-name">FILESURE</span>
+            <img alt="" className="brand-logo" src="/filesure-logo.png" />
           </a>
           <div className="header-context">
             <span className="header-context-dot" />
@@ -267,7 +264,7 @@ export default function App() {
               <span>At a glance.</span>
             </h1>
             <p>
-              Search trusted company records by name, former name, or company number.
+              Search company records by name, former name, or company number.
               <br className="desktop-break" /> Find the detail that makes the difference.
             </p>
           </div>
@@ -313,7 +310,7 @@ export default function App() {
               id="company-search"
               ref={searchInputRef}
               autoComplete="off"
-              className="search-input"
+              className={query ? "search-input has-clear" : "search-input"}
               placeholder="Try a company name, former name, or company number"
               type="search"
               value={query}
@@ -336,11 +333,7 @@ export default function App() {
                   <path d="m5 5 10 10M15 5 5 15" />
                 </svg>
               </button>
-            ) : (
-              <span className="search-shortcut" aria-hidden="true">
-                SEARCH
-              </span>
-            )}
+            ) : null}
           </div>
           <p aria-live="polite" className="query-notice">
             {queryNotice ?? ""}
@@ -460,7 +453,15 @@ export default function App() {
               </div>
               <div className="search-type-grid">
                 {searchTypes.map((item) => (
-                  <article className="search-type-card" key={item.number}>
+                  <article
+                    className="search-type-card"
+                    key={item.number}
+                    onPointerMove={(event) => {
+                      const bounds = event.currentTarget.getBoundingClientRect();
+                      event.currentTarget.style.setProperty("--spotlight-x", `${event.clientX - bounds.left}px`);
+                      event.currentTarget.style.setProperty("--spotlight-y", `${event.clientY - bounds.top}px`);
+                    }}
+                  >
                     <div className="search-type-topline">
                       <span className="search-type-icon">{item.icon}</span>
                       <span className="search-type-number">{item.number}</span>
