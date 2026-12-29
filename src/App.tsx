@@ -87,9 +87,11 @@ export default function App() {
   const [debouncedQuery, setDebouncedQuery] = useState(searchState.query);
   const [searchBusy, setSearchBusy] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(20);
+  const [copiedCompanyNumber, setCopiedCompanyNumber] = useState<string | null>(null);
   const queryHistoryStarted = useRef(false);
   const queryIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const copyRequestId = useRef(0);
   const { query, state, status } = searchState;
 
   useEffect(() => {
@@ -226,6 +228,15 @@ export default function App() {
   ) {
     setSearchState(nextState);
     writeSearchUrl(nextState, mode);
+  }
+
+  async function copyCompanyNumber(companyNumber: string) {
+    const requestId = ++copyRequestId.current;
+    setCopiedCompanyNumber(null);
+    await navigator.clipboard.writeText(companyNumber);
+    if (requestId === copyRequestId.current) {
+      setCopiedCompanyNumber(companyNumber);
+    }
   }
 
   function clearFilters() {
@@ -584,6 +595,8 @@ export default function App() {
                     key={match.company.company_number}
                     match={match}
                     query={debouncedQuery}
+                    isCopied={copiedCompanyNumber === match.company.company_number}
+                    onCopyCompanyNumber={copyCompanyNumber}
                   />
                 ))}
               </div>

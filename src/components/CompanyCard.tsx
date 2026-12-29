@@ -10,6 +10,8 @@ const capitalFormatter = new Intl.NumberFormat("en-IN", {
 interface CompanyCardProps {
   match: CompanyMatch;
   query: string;
+  isCopied: boolean;
+  onCopyCompanyNumber: (companyNumber: string) => Promise<void>;
 }
 
 function HighlightedText({ value, words }: { value: string; words: Set<string> }) {
@@ -77,9 +79,14 @@ function statusClass(status: string): string {
   }
 }
 
-export function CompanyCard({ match, query }: CompanyCardProps) {
+export function CompanyCard({
+  match,
+  query,
+  isCopied,
+  onCopyCompanyNumber,
+}: CompanyCardProps) {
   const { company } = match;
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const [copyError, setCopyError] = useState(false);
   const targetIsNumber =
     match.kind === "company-number" || match.reason.toLocaleLowerCase("en").includes("company number");
   const targetIsOldName =
@@ -92,11 +99,11 @@ export function CompanyCard({ match, query }: CompanyCardProps) {
   const highlightedWords = getHighlightedWords(query, highlightedValue);
 
   async function copyCompanyNumber() {
+    setCopyError(false);
     try {
-      await navigator.clipboard.writeText(company.company_number);
-      setCopyState("copied");
+      await onCopyCompanyNumber(company.company_number);
     } catch {
-      setCopyState("error");
+      setCopyError(true);
     }
   }
 
@@ -149,7 +156,7 @@ export function CompanyCard({ match, query }: CompanyCardProps) {
               title="Copy company number"
               type="button"
             >
-              {copyState === "copied" ? (
+              {isCopied ? (
                 <>
                   <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
                     <path d="m4 10 4 4 8-8" />
@@ -167,7 +174,7 @@ export function CompanyCard({ match, query }: CompanyCardProps) {
               )}
             </button>
           </div>
-          {copyState === "error" && (
+          {copyError && (
             <span className="copy-error" role="status">
               Couldn’t copy. Select the number to copy it.
             </span>
