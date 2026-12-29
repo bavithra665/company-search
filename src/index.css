@@ -66,6 +66,27 @@ button {
   background: var(--color-white);
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: 8px;
+  left: 8px;
+  padding: 11px 14px;
+  transform: translateY(calc(-100% - 12px));
+  border: 2px solid var(--color-primary);
+  border-radius: 8px;
+  background: white;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
 .site-header-inner,
 .main-content,
 .site-footer-inner {
@@ -86,6 +107,12 @@ button {
   gap: 11px;
   color: var(--color-ink);
   text-decoration: none;
+}
+
+.brand:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 5px;
 }
 
 .brand-mark {
@@ -171,7 +198,7 @@ button {
   align-items: center;
   gap: 9px;
   color: var(--color-action);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.15em;
 }
@@ -375,7 +402,7 @@ button {
 }
 
 .search-input::placeholder {
-  color: #7c8b9b;
+  color: #526579;
   opacity: 1;
 }
 
@@ -391,13 +418,13 @@ button {
   top: 50%;
   right: 13px;
   display: inline-flex;
-  min-height: 27px;
+  min-height: 32px;
   align-items: center;
   padding: 0 9px;
   border: 1px solid #e2e9ef;
   border-radius: 6px;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.1em;
   pointer-events: none;
@@ -409,8 +436,8 @@ button {
   top: 50%;
   right: 12px;
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border: 1px solid #dce5ec;
   border-radius: 7px;
@@ -463,7 +490,7 @@ button {
 
 .example-label {
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -476,7 +503,7 @@ button {
 
 .example-chip {
   display: inline-flex;
-  min-height: 30px;
+  min-height: 44px;
   align-items: center;
   gap: 7px;
   padding: 0 10px;
@@ -531,7 +558,7 @@ button {
 .filter-label {
   margin-bottom: 6px;
   color: var(--color-muted);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.085em;
 }
 
@@ -544,7 +571,7 @@ button {
   display: block;
   width: 100%;
   min-width: 0;
-  height: 40px;
+  height: 44px;
   appearance: none;
   padding: 0 37px 0 12px;
   border: 1px solid #d4dfe8;
@@ -604,14 +631,14 @@ button {
 .active-filters-label {
   margin-right: 2px;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
 
 .filter-chip {
   display: inline-flex;
-  min-height: 27px;
+  min-height: 44px;
   align-items: center;
   gap: 7px;
   padding: 3px 8px 3px 10px;
@@ -656,7 +683,8 @@ button {
 
 .clear-all-filters {
   margin-left: auto;
-  padding: 6px 2px;
+  min-height: 44px;
+  padding: 6px 8px;
 }
 
 .clear-all-filters:hover,
@@ -698,7 +726,7 @@ button {
 .first-visit-note {
   padding-bottom: 2px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 550;
 }
 
@@ -739,8 +767,8 @@ button {
 }
 
 .search-type-number {
-  color: #8da7bb;
-  font-size: 9px;
+  color: #526579;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -756,7 +784,7 @@ button {
 .search-type-card p {
   margin: 0;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -791,7 +819,6 @@ button {
   padding: 23px 25px 20px;
   border: 1px solid #e0e7ed;
   border-radius: 13px;
-  outline: 0;
   background: var(--color-white);
   box-shadow: 0 6px 20px rgb(10 25 49 / 4%);
   transition:
@@ -921,7 +948,7 @@ button {
 .company-facts dt {
   display: block;
   color: var(--color-muted);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -951,7 +978,7 @@ button {
 
 .copy-number-button {
   display: inline-flex;
-  min-height: 29px;
+  min-height: 44px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -1012,7 +1039,7 @@ button {
 .company-facts dd {
   margin: 6px 0 0;
   color: #263b51;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -1100,6 +1127,7 @@ button {
 .primary-button {
   flex: none;
   margin-left: auto;
+  min-height: 44px;
   padding: 10px 16px;
   border: 1px solid var(--color-action);
   border-radius: 8px;
@@ -1136,7 +1164,8 @@ button {
 
 .inline-filter-clear {
   margin-top: 9px;
-  padding: 2px 0;
+  min-height: 44px;
+  padding: 2px 4px;
   font-size: 10px;
 }
 
@@ -1151,7 +1180,7 @@ button {
 }
 
 .load-more-button {
-  min-height: 37px;
+  min-height: 44px;
   padding: 0 14px;
   border: 1px solid #cbd9e4;
   border-radius: 8px;
@@ -1213,6 +1242,27 @@ button {
   letter-spacing: -0.035em;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.search-clear:focus-visible,
+.example-chip:focus-visible,
+.filter-select:focus-visible,
+.filter-chip:focus-visible,
+.copy-number-button:focus-visible,
+.primary-button:focus-visible,
+.load-more-button:focus-visible,
+.clear-all-filters:focus-visible,
+.inline-filter-clear:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
 @media (max-width: 760px) {
   .hero-seal {
     right: 6%;
@@ -1259,7 +1309,7 @@ button {
   }
 
   .hero h1 {
-    font-size: clamp(36px, 9.2vw, 48px);
+    font-size: clamp(29px, 7vw, 36px);
   }
 
   .hero-copy > p {
@@ -1310,7 +1360,7 @@ button {
 
   .search-input {
     height: 51px;
-    padding-right: 15px;
+    padding-right: 58px;
     font-size: 12px;
   }
 
@@ -1333,7 +1383,7 @@ button {
   }
 
   .filter-helper {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .results-section {
@@ -1353,7 +1403,7 @@ button {
   }
 
   .first-visit-note {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .search-type-grid {
@@ -1393,7 +1443,7 @@ button {
     grid-column: 2 / 4;
     grid-row: 2;
     margin-top: 2px;
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .company-card {
@@ -1496,7 +1546,7 @@ button {
   }
 
   .hero h1 {
-    font-size: 30px;
+    font-size: clamp(29px, 7vw, 30px);
   }
 
   .hero-copy > p {

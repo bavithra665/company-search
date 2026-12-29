@@ -101,14 +101,11 @@ export function CompanyCard({ match, query }: CompanyCardProps) {
   }
 
   return (
-    <article className="company-card" tabIndex={0}>
+    <article className="company-card">
       <div className="company-card-top">
         <div className="company-identity">
           <div className="company-badges">
             <span className="match-badge">{match.reason}</span>
-            <span className={`status-badge ${statusClass(company.status)}`}>
-              {company.status}
-            </span>
           </div>
           <h3>
             <HighlightedText
@@ -139,6 +136,7 @@ export function CompanyCard({ match, query }: CompanyCardProps) {
             </strong>
             <button
               aria-label={`Copy company number ${company.company_number}`}
+              aria-live="polite"
               className="copy-number-button"
               onClick={copyCompanyNumber}
               title="Copy company number"

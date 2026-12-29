@@ -231,6 +231,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <header className="site-header">
         <div className="site-header-inner">
           <a className="brand" href="/" aria-label="FileSure home">
@@ -246,7 +249,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main-content">
+      <main className="main-content" id="main-content">
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">
@@ -413,12 +416,12 @@ export default function App() {
         </section>
 
         <section
-          aria-live="polite"
+          aria-live="off"
           aria-busy={loading || searchBusy}
           className="results-section"
         >
           {loading && (
-            <div className="state-card loading-card">
+            <div className="state-card loading-card" role="status">
               <span className="loading-spinner" />
               <span>Preparing company records…</span>
             </div>
@@ -427,7 +430,7 @@ export default function App() {
           {!loading && loadError && (
             <div className="state-card error-card">
               <span className="state-icon error-icon" aria-hidden="true">!</span>
-              <div>
+              <div role="alert">
                 <h2>Company records couldn’t be loaded</h2>
                 <p>{loadError} Check your connection and try again.</p>
               </div>
@@ -466,7 +469,7 @@ export default function App() {
           )}
 
           {!loading && !loadError && invalidQuery && (
-            <div className="state-card input-guidance-card">
+            <div className="state-card input-guidance-card" role="status">
               <span className="state-icon no-results-icon" aria-hidden="true">?</span>
               <div>
                 <span className="section-kicker">SEARCH TIP</span>
@@ -477,14 +480,14 @@ export default function App() {
           )}
 
           {!loading && !loadError && searchBusy && (
-            <div className="state-card loading-card search-pending-card">
+            <div className="state-card loading-card search-pending-card" role="status">
               <span className="loading-spinner" />
               <span>Updating results…</span>
             </div>
           )}
 
           {!loading && !loadError && !searchBusy && filteredOutMatches && (
-            <div className="state-card filter-empty-card">
+            <div className="state-card filter-empty-card" role="status">
               <span className="state-icon no-results-icon" aria-hidden="true">↗</span>
               <div>
                 <span className="section-kicker">FILTERED RESULTS</span>
@@ -538,7 +541,7 @@ export default function App() {
           )}
 
           {!loading && !loadError && !searchBusy && !firstVisit && !invalidQuery && !filteredOutMatches && matches.length === 0 && (
-            <div className="state-card no-results-card">
+            <div className="state-card no-results-card" role="status">
               <span className="state-icon no-results-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
                   <circle cx="11" cy="11" r="7" />
@@ -563,7 +566,7 @@ export default function App() {
               <div className="results-heading">
                 <div>
                   <span className="section-kicker">SEARCH RESULTS</span>
-                  <h2>
+                  <h2 aria-atomic="true" aria-live="polite">
                     {matches.length} {matches.length === 1 ? "company" : "companies"} found
                   </h2>
                 </div>
