@@ -241,9 +241,11 @@ export default function App() {
         <div className="site-header-inner">
           <a className="brand" href="/" aria-label="FileSure home">
             <span className="brand-mark" aria-hidden="true">
-              F
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M3 2h26v7H11v4h15v7H11v10H3z" />
+              </svg>
             </span>
-            <span className="brand-name">FileSure</span>
+            <span className="brand-name">FILESURE</span>
           </a>
           <div className="header-context">
             <span className="header-context-dot" />
@@ -605,7 +607,7 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="site-footer-inner">
-          <span className="footer-brand">FileSure</span>
+          <span className="footer-brand">FILESURE</span>
           <span>All company records shown are made up for demonstration purposes.</span>
         </div>
       </footer>
